@@ -7,15 +7,24 @@ on:
 
 jobs:
   build:
-    runs-on: [self-hosted, windows]  # Matches your Windows runner labels
+    # Use your self-hosted Windows runner
+    runs-on: [self-hosted, windows]
 
     steps:
-      - uses: actions/checkout@v4
+      # 1️⃣ Checkout your repo
+      - name: Checkout code
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0  # Needed for full analysis history
 
+      # 2️⃣ Run SonarQube scan
       - name: Run SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v6
         env:
+          # SonarQube authentication
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+          # Point to pre-installed SonarScanner CLI
+          SONAR_SCANNER_HOME: C:\Users\admin\sonar-scanner-5.0.1.3006-windows
+          PATH: C:\Users\admin\sonar-scanner-5.0.1.3006-windows\bin;$env:PATH
