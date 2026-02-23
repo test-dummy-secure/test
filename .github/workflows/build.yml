@@ -19,6 +19,7 @@ jobs:
           projectBaseDir: .
           args: >
             -Dsonar.projectKey=dummysecure7_test_997d2a2f-e8b2-4953-9d83-10f6221907da
+            -Dsonar.organization=dummysecure7
             -Dsonar.sources=.
             -Dsonar.host.url=https://sonarcloud.io
-            -Dsonar.login=${{ secrets.SONAR_TOKEN }}
+            -Dsonar.login=${{ env.SONAR_TOKEN }}
