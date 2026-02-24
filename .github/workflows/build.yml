@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: [self-hosted, windows-2022]
+    runs-on: windows-2022
     steps:
       # 1️⃣ Checkout code
       - name: Checkout
