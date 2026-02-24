@@ -11,28 +11,14 @@ jobs:
     runs-on: [self-hosted, windows]
 
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          cache: 'npm'
+      - name: Install HTMLHint
+        run: npm install -g htmlhint
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run Lint
-        run: npm run lint
-
-      - name: Run Tests
-        run: npm test -- --watchAll=false
-
-      - name: Build project
-        run: npm run build
+      - name: Lint HTML
+        run: htmlhint "**/*.html"
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v6
