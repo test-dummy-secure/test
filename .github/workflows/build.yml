@@ -1,4 +1,4 @@
-name: Static HTML CI/CD
+name: Static HTML + SonarQube CI/CD
 
 on:
   push:
@@ -7,8 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: [self-hosted, windows]
-
+    runs-on: [self-hosted, windows-2022]
     steps:
       # 1️⃣ Checkout code
       - name: Checkout
@@ -22,9 +21,26 @@ jobs:
       - name: Lint HTML
         run: htmlhint "**/*.html"
 
-      # 4️⃣ SonarQube Scan
-      - name: SonarQube Scan
+      # 4️⃣ Download Sonar Scanner manually to avoid automatic download issues
+      - name: Download Sonar Scanner CLI
+        run: |
+          $url = "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/4.7.1.2742/sonar-scanner-cli-4.7.1.2742-windows.zip"
+          $zipPath = "$env:RUNNER_TEMP\sonar-scanner.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zipPath
+          Expand-Archive -LiteralPath $zipPath -DestinationPath "$env:RUNNER_TEMP\sonar-scanner" -Force
+        shell: powershell
+
+      # 5️⃣ Set SONAR_SCANNER_HOME to the extracted folder
+      - name: Set SONAR_SCANNER_HOME
+        run: |
+          echo "SONAR_SCANNER_HOME=$env:RUNNER_TEMP\sonar-scanner\sonar-scanner-4.7.1.2742-windows" >> $GITHUB_ENV
+        shell: powershell
+
+      # 6️⃣ Run SonarQube Scan
+      - name: Run SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}          
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          projectBaseDir: .
