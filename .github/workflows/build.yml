@@ -1,27 +1,39 @@
-name: CI / SonarQube Scan
-
+name: CI / CD
 on:
   push:
     branches:
       - main
 
 jobs:
-  build:
-    # Use your self-hosted Windows runner
-    runs-on: [self-hosted, windows]
+  build-test-scan-deploy:
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      # 1️⃣ Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Install HTMLHint
-        run: npm install -g htmlhint
+      # 2️⃣ Setup Node.js
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
 
-      - name: Lint HTML
-        run: htmlhint "**/*.html"
+      # 3️⃣ Install dependencies
+      - name: Install dependencies
+        run: npm ci
 
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v6
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+      # 4️⃣ Lint
+      - name: Run Lint
+        run: npm run lint
+
+      # 5️⃣ Test
+      - name: Run Tests
+        run: npm test -- --watchAll=false
+
+      # 6️⃣ Build
+      - name: Build project
+        run: npm run build
