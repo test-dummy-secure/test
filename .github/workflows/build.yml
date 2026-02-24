@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: [self-hosted, windows-2022]   # reliable GitHub-hosted Windows runner
+    runs-on: [self-hosted, windows-latest]   # reliable GitHub-hosted Windows runner
 
     steps:
       # 1️⃣ Checkout code
