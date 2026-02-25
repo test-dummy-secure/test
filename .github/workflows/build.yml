@@ -4,10 +4,10 @@ on:
   push:
     branches: [ main ]
   pull_request:
-
+    branches: [ main ]
 jobs:
   build:
-    runs-on: [self-hosted, windows]  
+    runs-on: self-hosted
 
     steps:
       # 1️⃣ Checkout code
@@ -24,7 +24,7 @@ jobs:
 
       # 4️⃣ Run SonarQube Scan (let action download the scanner automatically)
       - name: Run SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v6
+        uses: SonarSource/sonarqube-scan-action@master
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
