@@ -32,12 +32,12 @@ jobs:
 
       # 5️⃣ Add SonarScanner to PATH
       - name: Add SonarScanner to PATH
-        shell: pwsh
+        shell: powershell
         run: echo "C:\Users\admin\sonar-scanner-5.0.1.3006-windows\bin" >> $env:GITHUB_PATH
 
       # 6️⃣ Verify SonarScanner
       - name: Verify SonarScanner
-        shell: pwsh
+        shell: powershell
         run: sonar-scanner -v
 
       # 7️⃣ Run SonarScanner
