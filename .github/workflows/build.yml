@@ -23,10 +23,8 @@ jobs:
         run: htmlhint "**/*.html"
 
       # 4️⃣ Run SonarQube Scan (let action download the scanner automatically)
-      - name: Run SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v4
+      - name: SonarQube Scan
+        run: sonar-scanner
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        with:
-          projectBaseDir: .
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
