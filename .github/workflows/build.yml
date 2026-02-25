@@ -35,10 +35,11 @@ jobs:
         shell: powershell
         run: echo "C:\Users\admin\sonar-scanner-5.0.1.3006-windows\bin" >> $env:GITHUB_PATH
 
-      # 6️⃣ Verify SonarScanner
-      - name: Verify SonarScanner
-        shell: powershell
-        run: sonar-scanner -v
-
       - name: Run SonarScanner
-        run: sonar-scanner -Dsonar.login=${{ secrets.SONAR_TOKEN }}
+        shell: powershell
+        run: |
+          sonar-scanner `
+            --define "sonar.projectKey=dummysecure7_test_997d2a2f-e8b2-4953-9d83-10f6221907da" `
+            --define "sonar.sources=." `
+            --define "sonar.host.url=${{ secrets.SONAR_HOST_URL }}" `
+            --define "sonar.login=${{ secrets.SONAR_TOKEN }}"      
