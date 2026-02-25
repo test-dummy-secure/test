@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+
 jobs:
   build:
     runs-on: self-hosted
@@ -14,17 +15,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2️⃣ Install HTMLHint
+      # 2️⃣ Setup Java (Required for SonarScanner)
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # 3️⃣ Install HTMLHint
       - name: Install HTMLHint
         run: npm install -g htmlhint
 
-      # 3️⃣ Lint HTML files
+      # 4️⃣ Lint HTML files
       - name: Lint HTML
         run: htmlhint "**/*.html"
 
-      # 4️⃣ Run SonarQube Scan (let action download the scanner automatically)
-      - name: SonarQube Scan
-        run: sonar-scanner
-        env:
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # 5️⃣ Add SonarScanner to PATH
+      - name: Add SonarScanner to PATH
+        shell: pwsh
+        run: echo "C:\Users\admin\sonar-scanner-5.0.1.3006-windows\bin" >> $env:GITHUB_PATH
+
+      # 6️⃣ Verify SonarScanner
+      - name: Verify SonarScanner
+        shell: pwsh
+        run: sonar-scanner -v
+
+      # 7️⃣ Run SonarScanner
+      - name: Run SonarScanner
+        shell: pwsh
+        run: |
+          sonar-scanner `
+            -Dsonar.projectKey=dummysecure7_test_997d2a2f-e8b2-4953-9d83-10f6221907da `
+            -Dsonar.sources=. `
+            -Dsonar.host.url={{ secrets.SONAR_HOST_URL }} `
+            -Dsonar.login=${{ secrets.SONAR_TOKEN }}
