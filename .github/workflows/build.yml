@@ -29,4 +29,18 @@ jobs:
             --define "sonar.projectKey=dummysecure7_test_997d2a2f-e8b2-4953-9d83-10f6221907da" `
             --define "sonar.sources=." `
             --define "sonar.host.url=${{ secrets.SONAR_HOST_URL }}" `
-            --define "sonar.token=${{ secrets.SONAR_TOKEN }}"      
+            --define "sonar.token=${{ secrets.SONAR_TOKEN }}"  
+            
+      # Create artifact folder
+      - name: Build Artifact
+        shell: powershell
+        run: |
+          mkdir build
+          Copy-Item *.html build\ -Recurse
+
+      # Upload artifact to GitHub
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-site
+          path: build
