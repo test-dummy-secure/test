@@ -37,10 +37,10 @@ jobs:
         run: |
           mkdir build
           Copy-Item *.html build\ -Recurse
+          Compress-Archive -Path build\* -DestinationPath build.zip
 
-      # Upload artifact to GitHub
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: html-site
-          path: build
+          path: build.zip
