@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir build
           Copy-Item *.html build\ -Recurse
+          Rename-Item build\basic.html index.html
           Compress-Archive -Path build\* -DestinationPath build.zip
 
       - name: Upload Artifact
