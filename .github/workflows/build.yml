@@ -54,7 +54,7 @@ jobs:
       - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
-          name: production-build
+          name: html-site
 
       - name: Copy Artifact to EC2
         uses: appleboy/scp-action@v0.1.7
