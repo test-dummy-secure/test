@@ -46,16 +46,26 @@ jobs:
           path: build.zip
           
   deploy:
-    needs: build
+    name: Deploy to EC2
+    needs: ci-build
     runs-on: ubuntu-latest
 
     steps:
       - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
-          name: html-site
+          name: production-build
 
-      - name: Deploy to EC2 with Rollback
+      - name: Copy Artifact to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "build.zip"
+          target: "/home/ubuntu/"
+
+      - name: Deploy on EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -68,22 +78,32 @@ jobs:
             RELEASE_DIR="/var/www/releases/$TIMESTAMP"
             CURRENT_LINK="/var/www/current"
 
+            echo "Creating release folder"
             sudo mkdir -p $RELEASE_DIR
+
+            echo "Moving artifact"
+            mv /home/ubuntu/build.zip .
+
+            echo "Extracting build"
             unzip -o build.zip -d $RELEASE_DIR
 
+            echo "Saving previous version"
             PREVIOUS=$(readlink -f $CURRENT_LINK || echo "")
 
+            echo "Switching release"
             sudo ln -sfn $RELEASE_DIR $CURRENT_LINK
 
+            echo "Restarting nginx"
             if sudo systemctl restart nginx; then
               echo "Deployment successful"
             else
-              echo "Failure → Rolling back"
-
+              echo "Rollback started"
               if [ -n "$PREVIOUS" ]; then
                 sudo ln -sfn $PREVIOUS $CURRENT_LINK
                 sudo systemctl restart nginx
               fi
-
               exit 1
-            fi                      
+            fi
+
+            echo "Cleanup old releases"
+            ls -dt /var/www/releases/* | tail -n +6 | xargs rm -rf || true
