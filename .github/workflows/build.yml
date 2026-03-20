@@ -98,7 +98,7 @@ jobs:
             ls -lah /home/${USER}
 
             echo "Extracting artifact"
-            unzip -o /home/${USER}/build.zip -d $RELEASE_DIR
+            sudo unzip -o /home/${USER}/build.zip -d $RELEASE_DIR
 
             echo "Saving previous release"
             PREVIOUS=$(readlink -f $CURRENT_LINK || echo "")
