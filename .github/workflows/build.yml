@@ -56,16 +56,19 @@ jobs:
         with:
           name: html-site
 
+      - name: Verify artifact
+        run: ls -lah
+
       - name: Copy Artifact to EC2
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          source: "build.zip"
-          target: "/home/ubuntu/"
+          source: build.zip
+          target: /home/${{ secrets.EC2_USER }}/
 
-      - name: Deploy on EC2
+      - name: Deploy Application
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -74,36 +77,48 @@ jobs:
           script: |
             set -e
 
+            echo "Starting deployment"
+
+            # Ensure unzip exists
+            if ! command -v unzip &> /dev/null
+            then
+                echo "Installing unzip"
+                sudo apt update
+                sudo apt install unzip -y
+            fi
+
             TIMESTAMP=$(date +%Y%m%d%H%M%S)
             RELEASE_DIR="/var/www/releases/$TIMESTAMP"
             CURRENT_LINK="/var/www/current"
 
-            echo "Creating release folder"
+            echo "Creating release directory"
             sudo mkdir -p $RELEASE_DIR
 
-            echo "Moving artifact"
-            mv /home/ubuntu/build.zip .
+            echo "Checking uploaded artifact"
+            ls -lah /home/${USER}
 
-            echo "Extracting build"
-            unzip -o build.zip -d $RELEASE_DIR
+            echo "Extracting artifact"
+            unzip -o /home/${USER}/build.zip -d $RELEASE_DIR
 
-            echo "Saving previous version"
+            echo "Saving previous release"
             PREVIOUS=$(readlink -f $CURRENT_LINK || echo "")
 
-            echo "Switching release"
+            echo "Switching to new release"
             sudo ln -sfn $RELEASE_DIR $CURRENT_LINK
 
             echo "Restarting nginx"
             if sudo systemctl restart nginx; then
               echo "Deployment successful"
             else
-              echo "Rollback started"
+              echo "Deployment failed — rolling back"
+
               if [ -n "$PREVIOUS" ]; then
                 sudo ln -sfn $PREVIOUS $CURRENT_LINK
                 sudo systemctl restart nginx
               fi
+
               exit 1
             fi
 
-            echo "Cleanup old releases"
+            echo "Cleaning old releases"
             ls -dt /var/www/releases/* | tail -n +6 | xargs rm -rf || true
