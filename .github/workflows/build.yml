@@ -86,7 +86,4 @@ jobs:
               fi
 
               exit 1
-            fi
-            
-            echo "Cleaning old releases (keep last 5)"
-            ls -dt /var/www/releases/* | tail -n +6 | xargs rm -rf || true
+            fi                      
