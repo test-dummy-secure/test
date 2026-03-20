@@ -44,3 +44,49 @@ jobs:
         with:
           name: html-site
           path: build.zip
+          
+deploy:
+  needs: build
+  runs-on: ubuntu-latest
+
+  steps:
+    - name: Download Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: html-site
+
+    - name: Deploy to EC2 with Rollback
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.EC2_HOST }}
+        username: ${{ secrets.EC2_USER }}
+        key: ${{ secrets.EC2_SSH_KEY }}
+        script: |
+          set -e
+
+          TIMESTAMP=$(date +%Y%m%d%H%M%S)
+          RELEASE_DIR="/var/www/releases/$TIMESTAMP"
+          CURRENT_LINK="/var/www/current"
+
+          sudo mkdir -p $RELEASE_DIR
+          unzip -o build.zip -d $RELEASE_DIR
+
+          PREVIOUS=$(readlink -f $CURRENT_LINK || echo "")
+
+          sudo ln -sfn $RELEASE_DIR $CURRENT_LINK
+
+          if sudo systemctl restart nginx; then
+            echo "Deployment successful"
+          else
+            echo "Failure → Rolling back"
+
+            if [ -n "$PREVIOUS" ]; then
+              sudo ln -sfn $PREVIOUS $CURRENT_LINK
+              sudo systemctl restart nginx
+            fi
+
+            exit 1
+          fi
+          
+          echo "Cleaning old releases (keep last 5)"
+          ls -dt /var/www/releases/* | tail -n +6 | xargs rm -rf || true
